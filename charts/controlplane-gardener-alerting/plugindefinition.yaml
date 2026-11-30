@@ -59,3 +59,8 @@ spec:
       description: Thanos objstore config content. Supply credentials as deploy-time secret references rather than inline literals.
       required: false
       type: string
+    - name: map.thanos.objectStorage.port
+      description: Port the object storage endpoint listens on. Used in the egress NetworkPolicy for the Thanos sidecar in the garden namespace.
+      required: false
+      default: 443
+      type: int

@@ -25,6 +25,10 @@ map:
       # Swift/Ceph storage cluster is reachable from the runtime cluster. When false,
       # the sidecar starts in StoreAPI-only mode (live data, no block uploads).
       enabled: false
+      # -- Port the object storage endpoint listens on. Used in the egress NetworkPolicy.
+      # Must match the port embedded in the endpoint URL inside `config`.
+      # Set both together when the endpoint uses a non-standard port.
+      port: 443
       # -- Name of the Secret in the `garden` namespace that holds the objstore config.
       secretName: thanos-garden-objstore
       # -- Key within the Secret that contains the Thanos objstore config.

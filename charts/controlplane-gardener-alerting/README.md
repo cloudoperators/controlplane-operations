@@ -38,6 +38,7 @@ existing object. No flag — it always runs when `map.enabled` is true.
 | `secret-alert-relabel-configs.yaml` | The `additionalAlertRelabelConfigs` payload (support_group, playbook URL, severity downgrade). |
 | `secret-thanos-objstore.yaml` | The Thanos objstore config Secret. Rendered only when `map.thanos.objectStorage.enabled`. |
 | `network-policy-thanos-grpc.yaml` | Allows an external Thanos Query to reach the garden Prometheus sidecar on `:10901` (the `garden` namespace is deny-all). |
+| `network-policy-thanos-objstore.yaml` | Egress from the Prometheus pod to object storage (port 443). Rendered only when `map.thanos.objectStorage.enabled`. Without it, block uploads silently fail in the deny-all `garden` namespace. |
 | `network-policy-rollout-trigger.yaml` | Egress for the rollout-trigger Job to the API server. |
 | `rollout-trigger-job.yaml` | Post-install/post-upgrade Job (+ RBAC) that annotates the CR to activate the MAPs on every chart release. |
 
@@ -102,6 +103,7 @@ immediately after the chart deploy — no manual trigger needed.
 | `map.thanos.objectStorage.secretName` | string | | Name of the Secret in the `garden` namespace holding the objstore config. |
 | `map.thanos.objectStorage.secretKey` | string | | Key within that Secret. |
 | `map.thanos.objectStorage.config` | string | `""` | The Thanos [objstore config](https://github.com/thanos-io/objstore) content. Use secret references (resolved at deploy time) for credentials. |
+| `map.thanos.objectStorage.port` | int | `443` | Port of the object storage endpoint. Used in the egress NetworkPolicy. Must match the port in the endpoint URL inside `map.thanos.objectStorage.config` — set both together when overriding. |
 
 **Disabling** (`map.thanos.objectStorage.enabled: false`) installs a cleanup MAP
 (`gardener-prometheus-thanos-objstore-cleanup`) that removes

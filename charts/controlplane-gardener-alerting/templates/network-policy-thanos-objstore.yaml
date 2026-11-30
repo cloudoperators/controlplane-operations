@@ -1,0 +1,38 @@
+{{- if and .Values.map.enabled .Values.map.thanos.objectStorage.enabled }}
+# The garden namespace has a deny-all NetworkPolicy (both ingress and egress).
+# When objectStorage is enabled, the Thanos sidecar in the Prometheus pod uploads
+# metric blocks to external Swift/Ceph/S3. Two egress paths are required:
+#
+# 1. DNS (port 53 UDP+TCP to kube-system) — the sidecar resolves the objstore
+#    endpoint hostname. Unlike the rollout-trigger Job (which uses kubectl with
+#    KUBERNETES_SERVICE_HOST/PORT env vars), the sidecar performs a real DNS lookup.
+#
+# 2. Object storage (port map.thanos.objectStorage.port, default 443) — the actual
+#    upload traffic. Must match the port in the endpoint URL inside
+#    map.thanos.objectStorage.config; set both together when overriding.
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-thanos-sidecar-to-objstore
+  namespace: garden
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+    ports:
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
+  - ports:
+    - port: {{ .Values.map.thanos.objectStorage.port }}
+      protocol: TCP
+{{- end }}

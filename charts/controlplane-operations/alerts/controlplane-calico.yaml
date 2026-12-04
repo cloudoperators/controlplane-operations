@@ -1,0 +1,59 @@
+groups:
+- name: controlplane-calico
+  rules:
+{{- if not (.Values.prometheusRules.disabled.CalicoBgpNeighborSessionDown | default false) }}
+  - alert: CalicoBgpNeighborSessionDown
+    expr: >
+      sum by (node, pod) (
+        bird_protocol_up{job="calico-bird-monitoring", proto="BGP", name!~"Mesh_.*"}
+      )
+      < {{ .Values.prometheusRules.calico.bgpNeighborCount }}
+    for: {{ dig "CalicoBgpNeighborSessionDown" "for" "30m" .Values.prometheusRules }}
+    labels:
+      {{ include "controlplane-operations.additionalRuleLabels" . }}
+      severity: {{ dig "CalicoBgpNeighborSessionDown" "severity" "warning" .Values.prometheusRules }}
+      playbook: https://operations.global.cloud.sap/docs/support/playbook/calico-bgp-neighbor-session-down/
+      service: calico
+      support_group: containers
+    annotations:
+      description: Calico Node Pod {{`{{ $labels.pod }}`}} on node {{`{{ $labels.node }}`}} has less than {{ .Values.prometheusRules.calico.bgpNeighborCount }} established BGP neighbors. Network datapath threatened! Switch upgrades or misconfiguration?
+      summary: Calico Node Pod {{`{{ $labels.pod }}`}} on node {{`{{ $labels.node }}`}} has less than {{ .Values.prometheusRules.calico.bgpNeighborCount }} BGP neighbors.
+{{- end }}
+
+{{- if not (.Values.prometheusRules.disabled.CalicoBgpNeighborSessionAllDown | default false) }}
+  - alert: CalicoBgpNeighborSessionAllDown
+    expr: >
+      sum by (node, pod) (
+        bird_protocol_up{job="calico-bird-monitoring", proto="BGP", name!~"Mesh_.*"}
+      )
+      == 0
+    for: {{ dig "CalicoBgpNeighborSessionAllDown" "for" "10m" .Values.prometheusRules }}
+    labels:
+      {{ include "controlplane-operations.additionalRuleLabels" . }}
+      severity: {{ dig "CalicoBgpNeighborSessionAllDown" "severity" "critical" .Values.prometheusRules }}
+      playbook: https://operations.global.cloud.sap/docs/support/playbook/calico-bgp-neighbor-session-all-down/
+      service: calico
+      support_group: containers
+    annotations:
+      description: Calico Node Pod {{`{{ $labels.pod }}`}} on node {{`{{ $labels.node }}`}} has no established BGP neighbors. Network datapath is down! Switch upgrades or misconfiguration?
+      summary: Calico Node Pod {{`{{ $labels.pod }}`}} on node {{`{{ $labels.node }}`}} has no BGP neighbors.
+{{- end }}
+
+{{- if not (.Values.prometheusRules.disabled.CalicoBgpMeshPeersAllDown | default false) }}
+  - alert: CalicoBgpMeshPeersAllDown
+    expr: >
+      max by (node, pod) (
+        bird_protocol_up{job="calico-bird-monitoring", proto="BGP", name=~"Mesh_.*"}
+      )
+      == 0
+    for: {{ dig "CalicoBgpMeshPeersAllDown" "for" "10m" .Values.prometheusRules }}
+    labels:
+      {{ include "controlplane-operations.additionalRuleLabels" . }}
+      severity: {{ dig "CalicoBgpMeshPeersAllDown" "severity" "critical" .Values.prometheusRules }}
+      playbook: https://operations.global.cloud.sap/docs/support/playbook/calico-bgp-mesh-peers-all-down/
+      service: calico
+      support_group: containers
+    annotations:
+      description: Calico Node Pod {{`{{ $labels.pod }}`}} on node {{`{{ $labels.node }}`}} has lost all BGP mesh peers. Pod-to-pod traffic from this node to its peers may be disrupted.
+      summary: Calico Node Pod {{`{{ $labels.pod }}`}} on node {{`{{ $labels.node }}`}} has no BGP mesh peers.
+{{- end }}

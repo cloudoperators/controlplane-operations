@@ -5,7 +5,7 @@ groups:
   - alert: CalicoBgpNeighborSessionDown
     expr: >
       sum by (node, pod) (
-        bird_protocol_up{job="calico-bird-monitoring", proto="BGP"}
+        bird_protocol_up{job="calico-bird-monitoring", proto="BGP", name!~"Mesh_.*"}
       )
       < {{ .Values.prometheusRules.calico.bgpNeighborCount }}
     for: {{ dig "CalicoBgpNeighborSessionDown" "for" "30m" .Values.prometheusRules }}
@@ -24,7 +24,7 @@ groups:
   - alert: CalicoBgpNeighborSessionAllDown
     expr: >
       sum by (node, pod) (
-        bird_protocol_up{job="calico-bird-monitoring", proto="BGP"}
+        bird_protocol_up{job="calico-bird-monitoring", proto="BGP", name!~"Mesh_.*"}
       )
       == 0
     for: {{ dig "CalicoBgpNeighborSessionAllDown" "for" "10m" .Values.prometheusRules }}

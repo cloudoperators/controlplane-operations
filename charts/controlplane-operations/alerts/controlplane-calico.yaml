@@ -5,7 +5,7 @@ groups:
   - alert: CalicoBgpNeighborSessionDown
     expr: >
       sum by (node, pod) (
-        bird_protocol_up{job="calico-bird-monitoring", proto="BGP", state="Established"}
+        bird_protocol_up{job="calico-bird-monitoring", proto="BGP"}
       )
       < {{ .Values.prometheusRules.calico.bgpNeighborCount }}
     for: {{ dig "CalicoBgpNeighborSessionDown" "for" "30m" .Values.prometheusRules }}
@@ -24,13 +24,13 @@ groups:
   - alert: CalicoBgpNeighborSessionAllDown
     expr: >
       sum by (node, pod) (
-        bird_protocol_up{job="calico-bird-monitoring", proto="BGP", state="Established"}
+        bird_protocol_up{job="calico-bird-monitoring", proto="BGP"}
       )
       == 0
     for: {{ dig "CalicoBgpNeighborSessionAllDown" "for" "10m" .Values.prometheusRules }}
     labels:
       {{ include "controlplane-operations.additionalRuleLabels" . }}
-      severity: {{ dig "CalicoBgpNeighborSessionAllDown" "severity" "warning" .Values.prometheusRules }}
+      severity: {{ dig "CalicoBgpNeighborSessionAllDown" "severity" "critical" .Values.prometheusRules }}
       playbook: https://operations.global.cloud.sap/docs/support/playbook/calico-bgp-neighbor-session-all-down/
       service: calico
       support_group: containers

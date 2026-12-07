@@ -1,0 +1,30 @@
+{{- if .Values.podMonitors.create -}}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: calico-bird-monitoring
+  namespace: {{ .Release.Namespace }}
+  labels:
+    plugin: kube-monitoring
+    app.kubernetes.io/version: {{ .Chart.Version }}
+    app.kubernetes.io/part-of: {{ .Release.Name }}
+    {{- if .Values.global.commonLabels }}
+    {{ toYaml .Values.global.commonLabels | nindent 4 }}
+    {{- end }}
+spec:
+  namespaceSelector:
+    matchNames:
+    - kube-system
+  selector:
+    matchLabels:
+      k8s-app: calico-node
+  podMetricsEndpoints:
+  - port: bird-metrics
+    relabelings:
+    - action: replace
+      sourceLabels: [__meta_kubernetes_pod_node_name]
+      targetLabel: node
+    - action: replace
+      targetLabel: job
+      replacement: calico-bird-monitoring
+{{- end }}

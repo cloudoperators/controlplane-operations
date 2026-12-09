@@ -22,7 +22,7 @@ spec:
           kubernetes.io/metadata.name: kube-monitoring
       podSelector:
         matchLabels:
-          app.kubernetes.io/component: query
+          app.kubernetes.io/name: query
     ports:
     - port: 10901
       protocol: TCP

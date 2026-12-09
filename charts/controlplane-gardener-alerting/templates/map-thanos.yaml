@@ -15,7 +15,7 @@ metadata:
   name: gardener-prometheus-thanos
 spec:
   failurePolicy: Ignore
-  reinvocationPolicy: Never
+  reinvocationPolicy: IfNeeded
   matchConstraints:
     resourceRules:
     - apiGroups: ["monitoring.coreos.com"]
@@ -51,6 +51,11 @@ spec:
 # MutatingAdmissionPolicy: inject or update objectStorageConfig in an already-injected
 # spec.thanos. Fires on every CR UPDATE so secretName/secretKey changes self-reconcile
 # on the next Gardener operator reconcile cycle — no manual re-trigger needed.
+#
+# reinvocationPolicy MUST be IfNeeded: GRM's desired state has no spec.thanos, so on a
+# given admission the gardener-prometheus-thanos policy adds spec.thanos first, but this
+# policy's thanos-present match was already evaluated (false) against the original object.
+# IfNeeded reinvokes it after spec.thanos exists; Never would silently drop objectStorageConfig.
 ---
 apiVersion: admissionregistration.k8s.io/v1beta1
 kind: MutatingAdmissionPolicy
@@ -58,7 +63,7 @@ metadata:
   name: gardener-prometheus-thanos-objstore
 spec:
   failurePolicy: Ignore
-  reinvocationPolicy: Never
+  reinvocationPolicy: IfNeeded
   matchConstraints:
     resourceRules:
     - apiGroups: ["monitoring.coreos.com"]
@@ -104,7 +109,7 @@ metadata:
   name: gardener-prometheus-thanos-objstore-cleanup
 spec:
   failurePolicy: Ignore
-  reinvocationPolicy: Never
+  reinvocationPolicy: IfNeeded
   matchConstraints:
     resourceRules:
     - apiGroups: ["monitoring.coreos.com"]

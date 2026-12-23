@@ -24,7 +24,7 @@ app.kubernetes.io/part-of: {{ $root.Release.Name }}
 {{- toYaml .Values.prometheusRules.additionalRuleLabels | nindent 6 }}
 {{- end }}
 {{- if .Values.global.commonLabels }}
-{{ tpl (toYaml .Values.global.commonLabels) . }}
+{{- tpl (toYaml .Values.global.commonLabels) . | nindent 6 }}
 {{- end }}
 {{- end }}
 
